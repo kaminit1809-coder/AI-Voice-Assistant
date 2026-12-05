@@ -1,0 +1,14 @@
+
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+my_chat.json
+my_chat.txt
+conversation.text
+voice_assistant_backup.json
+*.wav
+core/chat_history.json
+config/user_settings.json
+.vscode/
