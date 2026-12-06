@@ -11,9 +11,8 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Signal, Qt
 import webbrowser
-import re
 import subprocess
-import datetime
+
 
 
 from ui.message_bubble import MessageBubble
@@ -38,7 +37,6 @@ class ChatWidget(QWidget):
         # Assistant
         self.assistant = Assistant()
         self.tts = TextToSpeech()
-        settings = load_settings()
         self.voice_enabled = True
         
         # Main layout
@@ -201,73 +199,235 @@ class ChatWidget(QWidget):
     # Handle user message 
     def handle_message(self, message):
         if not message.strip():
-           return
+            return
+
         command = message.lower().strip()
 
-        if command in ["open youtube", "youtube kholo", "youtube खोलो"]:
-            webbrowser.open("https://www.youtube.com")
-            self.add_message("YouTube opened successfully! 😊", "assistant")
+        if any(phrase in command for phrase in [
+            "open youtube",
+            "youtube kholo",
+            "youtube खोलो",
+            "youtube open karo",
+            "youtube chalao",
+            "youtube khol do"
+        ]):
+            try:
+                opened = webbrowser.open("https://www.youtube.com")
+
+                if opened:
+                    response = "YouTube opened successfully! 😊"
+                else:
+                    response = "Sorry, YouTube could not be opened. Please try again."
+
+            except Exception as e:
+                response = f"Error opening YouTube: {e}"
+
+            self.add_command_response(message, response)
+            return
+        if any(phrase in command for phrase in [
+            "open google",
+            "google kholo",
+            "google खोलो",
+            "google open karo",
+            "google khol do"
+        ]):
+            try:
+                opened = webbrowser.open("https://www.google.com")
+
+                if opened:
+                    response = "Google opened successfully! 😊"
+                else:
+                    response = "Sorry, Google could not be opened. Please try again."
+            except Exception as e:
+                response = f"Error opening Google: {e}"
+            self.add_command_response(message, response)
+            return
+        if any(phrase in command for phrase in [
+            "open gmail",
+            "gmail kholo",
+            "gmail खोलो",
+            "gmail open karo",
+            "gmail khol do"
+        ]):
+            try:
+                opened = webbrowser.open("https://mail.google.com")
+
+                if opened:
+                    response = "Gmail opened successfully! 😊"
+                else:
+                    response = "Sorry, Gmail could not be opened. Please try again."
+            except Exception as e:
+                response = f"Error opening Gmail: {e}"
+            self.add_command_response(message, response)
             return
 
-        if command in ["open google", "google kholo", "google खोलो"]:
-            webbrowser.open("https://www.google.com")
-            self.add_message("Google opened successfully! 😊", "assistant")
+        if any(phrase in command for phrase in [
+            "open whatsapp",
+            "whatsapp kholo",
+            "whatsapp खोलो",
+            "whatsapp open karo",
+            "whatsapp khol do"
+        ]):
+            try:
+                opened = webbrowser.open("https://web.whatsapp.com")
+                if opened:
+                    response = "WhatsApp Web opened successfully! 😊"
+                else:
+                    response = "Sorry, WhatsApp Web could not be opened. Please try again."
+            except Exception as e:
+                response = f"Error opening WhatsApp Web: {e}"
+            self.add_command_response(message, response)
             return
-        if command in ["open gmail", "gmail kholo", "gmail खोलो"]:
-            webbrowser.open("https://mail.google.com")
-            self.add_message("Gmail opened successfully! 😊", "assistant")
+        if any(phrase in command for phrase in[ 
+            "open instagram",
+            "instagram kholo", 
+            "instagram खोलो",
+            "instagram open karo",
+            "instagram khol do"
+        ]):
+            try:
+                opened = webbrowser.open("https://www.instagram.com")
+                if opened:
+                    response = "Instagram opened successfully! 😊"
+                else:
+                    response = "Sorry, Instagram could not be opened. Please try again."
+            except Exception as e:
+                response = f"Error opening Instagram: {e}"
+            self.add_command_response(message, response)
             return
 
-        if command in ["open whatsapp", "whatsapp kholo", "whatsapp खोलो"]:
-            webbrowser.open("https://web.whatsapp.com")
-            self.add_message("WhatsApp Web opened successfully! 😊", "assistant")
-            return
-        if command in ["open instagram", "instagram kholo", "instagram खोलो"]:
-            webbrowser.open("https://www.instagram.com")
-            self.add_message("Instagram opened successfully! 😊", "assistant")
+        if any(phrase in command for phrase in [
+            "open facebook",
+            "facebook kholo", 
+            "facebook खोलो",
+            "facebook open karo",
+            "facebook khol do"
+        ]):
+            try:
+                opened = webbrowser.open("https://www.facebook.com")
+                if opened:
+                    response = "Facebook opened successfully! 😊"
+                else:
+                    response = "Sorry, Facebook could not be opened. Please try again."
+            except Exception as e:
+                response = f"Error opening Facebook: {e}"
+            self.add_command_response(message, response)
             return
 
-        if command in ["open facebook", "facebook kholo", "facebook खोलो"]:
-            webbrowser.open("https://www.facebook.com")
-            self.add_message("Facebook opened successfully! 😊", "assistant")
-            return
+        if any(phrase in command for phrase in [
+            "open chrome",
+            "chrome kholo",
+            "chrome खोलो",
+            "chrome open karo",
+            "chrome khol do"
+        ]):
+            try:
+                chrome_path = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 
-        if command in ["open chrome", "chrome kholo", "chrome खोलो"]:
-            webbrowser.open("https://www.google.com")
-            self.add_message("Chrome browser opened website! 😊", "assistant")
-            return
+                if not os.path.exists(chrome_path):
+                    chrome_path = r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"
 
-        if command in ["open chatgpt", "chatgpt kholo", "chatgpt खोलो"]:
-            webbrowser.open("https://chatgpt.com")
-            self.add_message("ChatGPT opened successfully! 😊", "assistant")
+                if os.path.exists(chrome_path):
+                    subprocess.Popen([chrome_path, "https://www.google.com"])
+                    response = "Chrome opened successfully! 😊"
+                else:
+                    response = "Chrome is not installed at the expected location."
+
+            except Exception as e:
+                response = f"Error opening Chrome: {e}"
+
+            self.add_command_response(message, response)
             return
-        if command in ["open notepad", "notepad kholo", "notepad खोलो"]:
-            subprocess.Popen("notepad.exe")
-            self.add_message("Notepad opened successfully! 😊", "assistant")
+   
+        if any(phrase in command for phrase in [
+            "open chatgpt",
+            "chatgpt kholo", 
+            "chatgpt खोलो",
+            "chatgpt open karo",
+            "chatgpt khol do"
+        ]):
+            try:
+                opened = webbrowser.open("https://chatgpt.com")
+                if opened:
+                    response = "ChatGPT opened successfully! 😊"
+                else:
+                    response = "Sorry, ChatGPT could not be opened. Please try again."
+            except Exception as e:
+                response = f"Error opening ChatGPT: {e}"
+            self.add_command_response(message, response)
             return
-        if command in ["open calculator", "calculator kholo", "calculator खोलो"]:
-            subprocess.Popen("calc.exe")
-            self.add_message("Calculator opened successfully! 😊", "assistant")
+        if any(phrase in command for phrase in [
+            "open notepad",
+            "notepad kholo",
+            "notepad खोलो",
+            "notepad open karo",
+            "notepad khol do"
+        ]):
+            try:
+                subprocess.Popen("notepad.exe")
+                response = "Notepad opened successfully! 😊"
+
+            except Exception as e:
+                response = f"Error opening Notepad: {e}"
+
+            self.add_command_response(message, response)
             return
-        if command in ["open paint", "paint kholo", "paint खोलो"]:
-            subprocess.Popen("mspaint.exe")
-            self.add_message("Paint opened successfully! 😊", "assistant")
+        if any(phrase in command for phrase in [
+            "open calculator",
+            "calculator kholo", 
+            "calculator खोलो",
+            "calculator open karo",
+            "calculator khol do"
+        ]):
+            try:
+                subprocess.Popen("calc.exe")
+                response = "Calculator opened successfully! 😊"
+            except Exception as e:
+                response = f"Error opening Calculator: {e}"
+            self.add_command_response(message, response)
             return
-        if command in ["open file explorer", "file explorer kholo", "file explorer खोलो"]:
-            subprocess.Popen("explorer.exe")
-            self.add_message("File Explorer opened successfully! 😊", "assistant")
+        if any(phrase in command for phrase in [
+            "open paint",
+            "paint kholo", 
+            "paint खोलो",
+            "paint open karo",
+            "paint khol do"
+        ]):
+            try:
+                subprocess.Popen("mspaint.exe")
+                response = "Paint opened successfully! 😊"
+            except Exception as e:
+                response = f"Error opening Paint: {e}"
+            self.add_command_response(message, response)
             return
-        if command in [
+        if any(phrase in command for phrase in [
+            "open file explorer", 
+            "file explorer kholo", 
+            "file explorer खोलो",
+            "file explorer open karo",
+            "file explorer khol do"
+        ]):
+            try:
+                subprocess.Popen("explorer.exe")
+                response = "File Explorer opened successfully! 😊"
+            except Exception as e:
+                response = f"Error opening File Explorer: {e}"
+            self.add_command_response(message, response)
+            return
+        if any(phrase in command for phrase in [
             "what is the time",
             "tell me the time",
             "time batao",
-            "abhi kitne baje hain"
-        ]:
-            current_time = datetime.now().strftime("%I:%M %p")
-            self.add_message(
-                f"Current time is {current_time} ⏰",
-                "assistant"
-            )
+            "abhi kitne baje hain",
+            "abhi kitne baje hain?",
+            "abhi ka time kya hai",
+        ]):
+            try:
+                current_time = datetime.now().strftime("%I:%M %p")
+                response = f"Current time is {current_time} ⏰"
+            except Exception as e:
+                response = f"Error getting time: {e}"
+            self.add_command_response(message, response)
             return
         if any(phrase in command for phrase in [
             "today's date",
@@ -276,38 +436,44 @@ class ChatWidget(QWidget):
             "tell me the date",
             "date batao",
             "aaj ki date",
-            "aaj ka date"
+            "aaj ka date",
+            "aaj ki tareekh",
         ]):
-            current_date = datetime.now().strftime("%d-%m-%Y")
-            self.add_message(
-                f"Today's date is {current_date} 📅",
-                "assistant"
-            )
+            try:
+                current_date = datetime.now().strftime("%d-%m-%Y")
+                response = f"Today's date is {current_date} 📅"
+            except Exception as e:
+                response = f"Error getting date: {e}"
+            self.add_command_response(message, response)
             return
-        if command in [
+        if any(phrase in command for phrase in [
             "open camera",
             "camera kholo",
-            "camera खोलो"
-        ]:
-            subprocess.Popen(
-                "start microsoft.windows.camera:",
-                shell=True
-            )
-            self.add_message(
-                "Camera opened successfully! 📷",
-                "assistant"
-            )
+            "camera खोलो",
+            "camera khol do"
+        ]):
+            try:
+                subprocess.Popen(
+                    "start microsoft.windows.camera:",
+                    shell=True,
+                )
+                response = "Camera opened successfully! 📷"
+            except Exception as e:
+                response = f"Error opening Camera: {e}"
+            self.add_command_response(message, response)
             return
-        if command in [
+        if any(phrase in command for phrase in [
             "open settings",
             "settings kholo",
-            "settings खोलो"
-        ]:
-            subprocess.Popen("start ms-settings:", shell=True)
-            self.add_message(
-                "Windows Settings opened successfully! ⚙️",
-                "assistant"
-            )
+            "settings खोलो",
+            "settings khol do"
+        ]):
+            try:
+                subprocess.Popen("start ms-settings:", shell=True)
+                response = "Windows Settings opened successfully! ⚙️"
+            except Exception as e:
+                response = f"Error opening Settings: {e}"
+            self.add_command_response(message, response)
             return
         if any(phrase in command for phrase in [
             "open downloads",
@@ -316,38 +482,40 @@ class ChatWidget(QWidget):
             "downloads folder",
             "downloads kholo",
             "download kholo",
-            "download खोलो"
+            "download खोलो",
+            "downloads khol do"
         ]):
             downloads_path = os.path.join(
                 os.path.expanduser("~"),
                 "Downloads"
             )
 
-            subprocess.Popen(["explorer.exe", downloads_path])
-
-            self.add_message(
-                "Downloads folder opened successfully! 📂",
-                "assistant"
-            )
+            try:
+                subprocess.Popen(["explorer.exe", downloads_path])
+                response = "Downloads folder opened successfully! 📂"
+            except Exception as e:
+                response = f"Error opening Downloads folder: {e}"
+            self.add_command_response(message, response)
             return
         if any(phrase in command for phrase in [
             "open documents",
             "open document folder",
             "documents folder",
             "documents kholo",
-            "documents खोलो"
+            "documents खोलो",
+            "documents khol do"
         ]):
             documents_path = os.path.join(
                 os.path.expanduser("~"),
                 "Documents"
             )
 
-            subprocess.Popen(["explorer.exe", documents_path])
-
-            self.add_message(
-                "Documents folder opened successfully! 📁",
-                "assistant"
-            )
+            try:
+                subprocess.Popen(["explorer.exe", documents_path])
+                response = "Documents folder opened successfully! 📁"
+            except Exception as e:
+                response = f"Error opening Documents folder: {e}"
+            self.add_command_response(message, response)
             return
         chat_id = self.assistant.conversation.current_chat_id
 
@@ -374,6 +542,38 @@ class ChatWidget(QWidget):
         self.worker.finished.connect(self.enable_input)
 
         self.worker.start()
+    def add_command_response(self, user_message, response):
+        chat_id = self.assistant.conversation.current_chat_id
+
+        # Save user message
+        self.assistant.conversation.add_message(
+            "user",
+            user_message
+        )
+
+        messages = self.assistant.conversation.get_messages(chat_id)
+
+        self.add_message(
+            user_message,
+            "user",
+            len(messages) - 1
+        )
+   
+        # Save assistant response
+        self.assistant.conversation.add_message(
+            "assistant",
+            response
+        )
+
+        messages = self.assistant.conversation.get_messages(chat_id)
+
+        self.add_message(
+            response,
+            "assistant",
+            len(messages) - 1
+        )
+
+        self.history_updated.emit()
         
     def toggle_voice(self, enabled):
         self.voice_enabled = enabled
